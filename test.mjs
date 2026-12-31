@@ -36,7 +36,7 @@ function play(i,speed=1){voice.pause();voice.src=clips[i];voice.defaultPlaybackR
 function controls(i){return `<div class=row><button id=hear class=green data-go="play(${i})">▶ Hear it</button><button data-go="play(${i},.76)">▷ Slow</button></div>`}
 function head(t){return `<header><button data-go="home()">← Home</button><b>${t}</b></header>`}
 function home(){show(`<div class=center><div class=hero><b>Singapore • Kopitiam</b>${cup()}<h1>Kopi Can<em>?</em></h1><strong>Order like a local</strong></div></div>
-${[['Learn','Build all 16 orders, one tap at a time','green','☀','menu()'],['Rush','Build and serve against the clock','red','ϟ',"intro(1)"],['Listen','Hear Uncle and pick the order','blue','♫','intro(2)']].map(([name,desc,color,icon,action])=>`<button class="mode ${color}" data-go="${action}"><i>${icon}</i><span>${name}<small>${desc}</small></span><span>→</span></button>`).join('')}
+${[['My Kopi','Adjust your cup and find out what to say','gold','☕','custom()'],['Learn','Build all 16 orders, one tap at a time','green','☀','menu()'],['Rush','Build and serve against the clock','red','ϟ',"intro(1)"],['Listen','Hear Uncle and pick the order','blue','♫','intro(2)']].map(([name,desc,color,icon,action])=>`<button class="mode ${color}" data-go="${action}"><i>${icon}</i><span>${name}<small>${desc}</small></span><span>→</span></button>`).join('')}
 <footer>★ Rush best · ${best} &nbsp; &nbsp; Orders mastered · ${seen.length}/16<br>Naumi Singapore guide · AI-generated voice</footer>`)}
 function menu(){show(head(seen.length+' / 16 mastered')+`<h2>Kopi guide</h2><p>Pick an order to build. Each tap adds one game portion. Fill five slots, then count sugar separately. These are practice amounts, not stall measurements.</p><div class=menu>${names.map((n,i)=>`<button class="${i>=14?'blue':i<6?'green':i<8?'red':''}" data-go="learn(${i})">${n} ${seen.includes(i)?'✓':''}</button>`).join('')}</div>`)}
 const ingredients=['Kopi','Water','Condensed milk','Evaporated milk','Sugar','Ice']
@@ -68,19 +68,7 @@ function station(){
 function paint(message=''){
  const c=counts(),fill=pours.length-c[4],help=!mode&&guided
  if(!mode)document.querySelector('#hint').textContent=guided?'Hide targets':'Show targets'
- let layers='',y=120
- for(const i of [0,2,3,1,5]){
-  const h=c[i]*20;y-=h
-  if(h)layers+='<rect x="15" width="90" y="'+y+'" height="'+h+'" fill="'+shades[i]+'"/>'
-  if(i===5&&h)for(let j=0;j<c[i]*3;j++)layers+='<rect x="'+(29+j%3*24)+'" y="'+(y+3+20*Math.floor(j/3))+'" width="15" height="14" rx="3" stroke="#57a8c6" fill="#eeffff"/>'
- }
- document.querySelector('#glass').innerHTML=`<svg viewBox="0 0 145 134" aria-hidden="true"><defs><clipPath id=mug><path d="M17 10H103L96 110Q95 120 84 120H36Q24 120 23 110Z"/></clipPath></defs>
- <ellipse cx="68" cy="123" rx="62" ry="6" fill="#e8c98f"/><path d="M102 34Q156 26 131 80Q124 93 99 92" fill="none" stroke="#153f37" stroke-width="6"/>
- <g clip-path="url(#mug)"><rect width="106" height="122" fill="#fffdf7"/>${layers}
- ${[0,1,2,3,4].map(j=>'<path d="M17 '+(20+20*j)+'h22" stroke="#153f37" stroke-width="2"/>').join('')}
- ${Array.from({length:c[4]},(_,i)=>'<rect x="'+(40+i*15)+'" y="104" width="12" height="12" rx="2" fill="white" stroke="#774936"/>').join('')}
- </g><path d="M17 10H103L96 110Q95 120 84 120H36Q24 120 23 110Z" fill="none" stroke="#153f37" stroke-width="4"/></svg>
- <small>${fill}/5 full</small>`
+ drawGlass(c)
  c.forEach((n,i)=>{
   let el=document.querySelector('#n'+i)
   el.textContent=n+(help?' / '+plans[q][i]:'')
@@ -143,7 +131,102 @@ if(mode==1)delay=setTimeout(next,ok?480:1150)}
 function finish(){locked=true;let record=mode==1&&score>best;if(record){best=score;try{localStorage.kcBuildBest=best}catch{}}
 show(head('Results')+`<div class="hero center"><b>${record?'New personal best':mode==1?'Stall closed':'Listening score'}</b>${cup()}<h2>${score} / ${total}</h2>${score==total&&total?'All correct, steady lah!':'Correct orders'}</div><button class=cta data-go="start()">Play again ↻</button>${miss.length?'<h3>Practise these orders</h3>'+[...new Set(miss)].map(i=>`<button data-go="learn(${i})"><span>${names[i]}<small>${recipe(i)}</small></span>Build →</button>`).join(''):''}`)}
 
-const actions={add,hint,undo,reset,serve,home,menu,learn,intro,start,next,pick,play};
+function drawGlass(c){
+ const fill=c.reduce((sum,n)=>sum+n,0)-c[4]
+ let layers='',y=120
+ for(const i of [0,2,3,1,5]){
+  const h=c[i]*20;y-=h
+  if(h)layers+='<rect x="15" width="90" y="'+y+'" height="'+h+'" fill="'+shades[i]+'"/>'
+  if(i===5&&h)for(let j=0;j<c[i]*3;j++)layers+='<rect x="'+(29+j%3*24)+'" y="'+(y+3+20*Math.floor(j/3))+'" width="15" height="14" rx="3" stroke="#57a8c6" fill="#eeffff"/>'
+ }
+ document.querySelector('#glass').innerHTML=`<svg viewBox="0 0 145 134" aria-hidden="true"><defs><clipPath id=mug><path d="M17 10H103L96 110Q95 120 84 120H36Q24 120 23 110Z"/></clipPath></defs>
+ <ellipse cx="68" cy="123" rx="62" ry="6" fill="#e8c98f"/><path d="M102 34Q156 26 131 80Q124 93 99 92" fill="none" stroke="#153f37" stroke-width="6"/>
+ <g clip-path="url(#mug)"><rect width="106" height="122" fill="#fffdf7"/>${layers}
+ ${[0,1,2,3,4].map(j=>'<path d="M17 '+(20+20*j)+'h22" stroke="#153f37" stroke-width="2"/>').join('')}
+ ${Array.from({length:c[4]},(_,i)=>'<rect x="'+(40+i*15)+'" y="104" width="12" height="12" rx="2" fill="white" stroke="#774936"/>').join('')}
+ </g><path d="M17 10H103L96 110Q95 120 84 120H36Q24 120 23 110Z" fill="none" stroke="#153f37" stroke-width="4"/></svg>
+ <small>${fill}/5 full</small>`
+}
+// Milk: 0 black, 1 condensed, 2 evaporated. Strength: -1 po, 0 standard, 1 gau, 2 di lo.
+let mine
+function custom(){
+ mine={milk:1,strength:0,sugar:2,ice:0}
+ editor()
+}
+function mix(x){
+ const coffee=(x.milk?2:3)+x.strength
+ const water=5-coffee-Number(!!x.milk)-x.ice
+ const portions=[coffee,water,+(x.milk===1),+(x.milk===2),x.sugar,x.ice]
+ const index=plans.findIndex(p=>p.every((v,i)=>v===portions[i]))
+ const base=['Kopi-O','Kopi','Kopi-C'][x.milk]
+ const strength=['Po','','Gau','Di Lo'][x.strength+1]
+ const sweetness=['Kosong','Siew Dai','','Gah Dai'][x.sugar]
+ const title=[base,x.strength!==2&&strength,sweetness,x.strength===2&&strength,x.ice&&'Peng'].filter(Boolean).join(' ')
+ const meaning=[x.ice?'Iced':'Hot',['light','regular','strong','undiluted'][x.strength+1]+' coffee',['no milk','condensed milk','evaporated milk'][x.milk],['no added sugar','less sugar','regular sugar','extra sugar'][x.sugar]].join(' · ')
+ return {portions,index,title,meaning}
+}
+function changed(x,i,d){
+ const n={...x}
+ if(i<2)n.strength+=i===0?d:-d
+ if(i===2||i===3){
+  if((n.milk===i-1)===(d>0))return null
+  n.milk=d>0?i-1:0
+ }
+ if(i===4)n.sugar+=d
+ if(i===5)n.ice+=d
+ if(n.sugar<0||n.sugar>3||n.ice<0||n.ice>1||n.strength< -1||n.strength>2)return null
+ if(n.strength===2&&(n.milk||n.ice)){
+  if(i<2)return null
+  n.strength=1
+ }
+ return n
+}
+function editor(){
+ show(`<div class="bench custom">${head('My Kopi')}
+ <div class=ticket><div id=glass></div><div><b class=tag>Say this at the stall</b>
+ <h3 id=ordername aria-live=polite></h3><div id=sound></div></div></div>
+ <div id=meaning></div>
+ <div class=portionlist>${ingredients.map((label,i)=>`<div class=portion>
+ <span style="--color:${shades[i]}">${label}</span>
+ <button aria-label="Reduce ${label}" id=minus${i} data-go="adjust(${i},0)">−</button>
+ <strong id=count${i}></strong>
+ <button aria-label="Add ${label}" id=plus${i} data-go="adjust(${i},1)">+</button></div>`).join('')}</div>
+ <div class="row mytools"><button data-go="custom()">Reset</button><button class=cta data-go="card()">Show order →</button></div>
+ <small id=explain></small>
+ <small>Five game portions fill a cup. Sugar is separate. Kopi and water balance each other, and choosing a milk replaces the other.</small></div>`)
+ refresh()
+}
+function adjust(i,up){
+ const n=changed(mine,i,up?1:-1)
+ if(n){voice.pause();mine=n;refresh()}
+}
+function refresh(){
+ const {title,meaning,portions,index}=mix(mine)
+ drawGlass(portions)
+ document.querySelector('#ordername').textContent=title
+ document.querySelector('#meaning').textContent=meaning
+ document.querySelector('#sound').innerHTML=index>=0?controls(index):'<small>Custom order</small>'
+ document.querySelector('#explain').textContent=mine.milk===1&&mine.sugar===0?
+ 'Condensed milk is sweet. Say “no extra sugar” to clarify, or choose Kopi-C Kosong for evaporated milk without added sugar.':
+ [mine.milk===2?'C means evaporated milk.':mine.milk===0?'O means black coffee.':'Plain kopi uses condensed milk.',
+ ['Po means lighter.','','Gau means stronger.','Di Lo means straight from the pot.'][mine.strength+1],
+ ['Kosong means no added sugar.','Siew Dai means less sweet.','','Gah Dai means sweeter.'][mine.sugar],mine.ice?'Peng means iced.':''].filter(Boolean).join(' ')
+ portions.forEach((v,i)=>{
+  document.querySelector('#count'+i).textContent=v
+  document.querySelector('#minus'+i).disabled=!changed(mine,i,-1)
+  document.querySelector('#plus'+i).disabled=!changed(mine,i,1)
+ })
+}
+function card(){
+ const {title,meaning,portions,index}=mix(mine)
+ show(head('My Kopi')+`<div class="paper center receipt"><b class=tag>One cup, please</b><div id=glass></div>
+ <h2>${title}</h2><p>${meaning}</p>
+ ${mine.milk===1&&mine.sugar===0?'<p>Condensed milk, no extra sugar, please.</p>':''}
+ ${index>=0?controls(index):''}</div><button class=cta data-go="editor()">← Adjust my cup</button>`)
+ drawGlass(portions)
+}
+
+const actions={custom,editor,adjust,card,add,hint,undo,reset,serve,home,menu,learn,intro,start,next,pick,play};
 app.addEventListener('click',event=>{
  const button=event.target.closest('button[data-go]');
  if(!button||button.disabled)return;
@@ -166,7 +249,7 @@ const workerConfig = {
   }
 }
 
-const template = "<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"theme-color\" content=\"#fff6e2\"><title>Kopi Can?</title>\n<style>\n*{box-sizing:border-box}body{margin:0;background:#e0eee4;color:#153f37;font:16px/1.4 system-ui,sans-serif}main{margin:auto;background:#fff6e2;max-width:490px;min-height:100dvh;box-shadow:0 0 60px #183d3720}main:before{display:block;content:\"\";height:29px;background:repeating-linear-gradient(90deg,#c94329 0 5%,#fff1c9 5% 10%);mask:radial-gradient(50% 12px at 50% calc(100% - 12px),black 98%,transparent) bottom/5% 100%,linear-gradient(black,black) top/100% calc(100% - 11px) no-repeat}\nsection{padding:15px 21px 30px}header,.row,button{display:flex;align-items:center;justify-content:space-between;gap:9px}button{font:inherit;font-weight:750;background:#fffdf4;color:inherit;border:2px solid;border-radius:15px;box-shadow:0 3px #153f37;padding:13px;width:100%;margin:0 0 12px;cursor:pointer;touch-action:manipulation;text-align:left}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:1;cursor:default}header button,.flat{background:none;border:none;box-shadow:none;width:auto;margin:0;padding:8px 0;min-height:44px}small{display:block;font-size:14px;font-weight:500}b,.label{font:bold 12px ui-monospace,monospace;letter-spacing:1.6px;text-transform:uppercase}h1,h2,h3{font:bold 40px/1 Georgia,serif;letter-spacing:-1.4px;margin:14px 0}h1{font-size:clamp(48px,14vw,72px);font-style:italic;letter-spacing:-3px;margin:0;text-shadow:1px 3px #f3c55a}em{color:#c94329}h3{font-size:26px;letter-spacing:-.6px}p{margin:8px 0 16px}.center{text-align:center}.hero{background:#ffdf88;border:2px solid;border-radius:24px;padding:16px 0;margin:8px 0 20px;background-image:radial-gradient(#fff3b3,transparent 68%)}svg{display:block;width:100%;height:clamp(132px,23vh,206px);margin:auto}.mode{font-size:21px;justify-content:start}.mode span:last-child{margin-left:auto}.mode i{font: bold 26px Georgia;background:#fff8dc;border:2px solid;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;flex-shrink:0}.green{background:#bfe6cc}.red{background:#ffb299}.blue{background:#b9e0fa}.cta{background:#155448;color:white;border-color:#153f37;justify-content:center}.row button{justify-content:center}.paper{border:2px solid;border-radius:20px;padding:16px;background:#fffdf4;margin:14px 0}.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu button{margin:0;font-size:15px;min-height:64px}.meter{height:8px;border-radius:6px;background:#eadcc6;overflow:hidden}.meter div{height:100%;background:#cd452a}.right{background:#bdecc4}.wrong{background:#ffc3b4}#feedback{min-height:42px}footer{font-size:12px;text-align:center;margin-top:18px}#play{justify-content:center}.tag{color:#ad361e}.choice{min-height:55px}button:focus-visible{outline:4px solid #d28316} @media(max-height:700px){section{padding:8px 16px}svg{height:110px}.mode{padding:8px}h2{font-size:32px}.paper{margin:8px 0;padding:12px}}\ndetails{padding:12px;border-bottom:1px solid #abc3ad}summary{cursor:pointer;font-weight:700}audio{max-width:100%}section{padding-bottom:calc(24px + env(safe-area-inset-bottom))}button{min-height:44px}#feedback button{margin-top:12px}body{overflow-wrap:break-word}.row button{padding-inline:6px}\n.bench header{margin-bottom:1px}.bench .flat{font-size:14px;padding:1px;min-height:36px}.ticket{display:grid;grid-template-columns:33% 1fr;align-items:center;gap:8px;background:#fff0cc;border:2px solid;border-radius:18px;padding:10px;margin-top:8px}.ticket h3{font-size:clamp(21px,6vw,29px);margin:5px 0 10px}.ticket button{font-size:14px;padding:6px 2px;margin:0;min-height:40px}.ticket svg{height:clamp(86px,15vh,132px)}#glass{text-align:center}#glass small{font-weight:800}#tip{display:grid;place-items:center;text-align:center;font-weight:700;font-size:14px;min-height:48px;line-height:1.25;color:#8c321f}.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tray button{display:flex;flex-direction:column;justify-content:space-between;gap:3px;margin:0;padding:8px 2px;background:linear-gradient(var(--t) 8px,#fffdf5 8px);padding-top:14px;text-align:center;font-size:14px;line-height:1.1}.tray span{min-height:31px;display:grid;place-items:center}.tray strong{font-size:19px}.tray strong:before{content:'';font-size:14px;margin-right:5px;color:#58816c}.tray .met{background:#c6edcf}.tray .met strong:before{content:'✓'}.tray .over{background:#ffc5af}.tools{margin-top:16px}.tools button{font-size:15px;padding:12px 1px}.tools .cta{width:145%}.lesson{padding:8px 2px 14px;font-size:14px}.lesson small{margin-top:4px}.bench .meter{margin-top:6px}\n@media(max-width:360px),(max-height:700px){.tray button{font-size:12px;padding:11px 1px 5px}.tray span{min-height:26px}.ticket button{font-size:12px}.ticket{padding:6px}.bench header button{min-height:35px}.ticket svg{height:77px}.tray{gap:8px}.bench .flat{min-height:32px}}\n</style></head><body><main><section id=\"app\"><div class=\"hero center\"><b>Singapore • Kopitiam</b><svg viewBox=\"0 0 300 180\" aria-hidden=\"true\" fill=\"#fff9e6\" stroke=\"#173e35\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n<ellipse cx=\"151\" cy=\"157\" rx=\"103\" ry=\"11\" fill=\"#efad4e\" stroke=\"none\"/>\n<path d=\"M44 136 Q60 178 154 167 Q238 170 253 136\" fill=\"#78b99b\"/><ellipse cx=\"148\" cy=\"136\" rx=\"105\" ry=\"21\"/><ellipse cx=\"148\" cy=\"136\" rx=\"82\" ry=\"13\" stroke-width=\"2\"/>\n<path d=\"M205 70 C275 40 252 131 194 119L199 105C233 110 251 66 205 87Z\"/>\n<path d=\"M75 56 Q78 146 123 145H165 Q207 142 212 56\" fill=\"#fffdf1\"/>\n<path d=\"M86 98Q147 124 203 98L199 111Q145 137 90 111\" fill=\"#74baa1\" stroke=\"none\"/>\n<ellipse cx=\"143.5\" cy=\"56\" rx=\"68.5\" ry=\"18\"/><ellipse cx=\"144\" cy=\"59\" rx=\"59\" ry=\"12\" fill=\"#b56535\" stroke-width=\"2\"/>\n<path d=\"M99 58Q112 52 131 53\" stroke=\"#ffcf88\" fill=\"none\"/>\n<path d=\"M120 35q-9-7 0-15M144 32q-11-10 0-24M167 35q-8-7 0-15\" fill=\"none\" stroke=\"#a85a2b\"/>\n<g fill=\"#173e35\"><circle cx=\"119\" cy=\"93\" r=\"3\"/><circle cx=\"168\" cy=\"93\" r=\"3\"/><path d=\"M136 98q7 10 15 0\" fill=\"none\"/></g>\n<path d=\"M105 100h7M175 100h7\" stroke=\"#ef7862\" stroke-width=\"6\"/>\n<path d=\"M42 54v24M30 66h24M250 20v20M240 30h20M64 21v9M60 25h8\" stroke=\"#c94329\"/></svg><h1>Kopi Can<em>?</em></h1><strong>Order like a local</strong></div><h3>Listen to all 16 orders</h3><p>Tap an order to hear it. For Rush and the listening quiz, open the published site in Safari with JavaScript enabled.</p><details><summary>Kopi</summary><p>Hot coffee · condensed milk · sugar · Sweetness 3/4</p><audio controls preload=\"none\" src=\"audio/order-01.mp3\"></audio><p>The classic order. Sweetened condensed milk gives kopi its creamy taste.</p></details><details><summary>Kopi Kosong</summary><p>Hot coffee · condensed milk · no extra sugar · Sweetness 1/4</p><audio controls preload=\"none\" src=\"audio/order-02.mp3\"></audio><p>The chart keeps condensed milk, so it’s still sweet. Some stalls may ask you to clarify. For milk without added sugar, try Kopi-C Kosong.</p></details><details><summary>Kopi Siew Dai</summary><p>Hot coffee · condensed milk · less sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-03.mp3\"></audio><p>Siew dai means less sweet. Ask for less condensed milk if that’s how the stall sweetens it.</p></details><details><summary>Kopi Gah Dai</summary><p>Hot coffee · condensed milk · extra sugar · Sweetness 4/4</p><audio controls preload=\"none\" src=\"audio/order-04.mp3\"></audio><p>Gah dai means sweeter than usual.</p></details><details><summary>Kopi Gau</summary><p>Strong coffee · condensed milk · sugar · Sweetness 3/4</p><audio controls preload=\"none\" src=\"audio/order-05.mp3\"></audio><p>Gau means strong. You get a richer brew with less water.</p></details><details><summary>Kopi Po</summary><p>Weak coffee · condensed milk · sugar · Sweetness 3/4</p><audio controls preload=\"none\" src=\"audio/order-06.mp3\"></audio><p>Po means weak. More water makes the coffee lighter.</p></details><details><summary>Kopi-C</summary><p>Hot coffee · evaporated milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-07.mp3\"></audio><p>C means evaporated milk. Sugar adds the sweetness.</p></details><details><summary>Kopi-C Kosong</summary><p>Hot coffee · evaporated milk · no extra sugar · Sweetness 0/4</p><audio controls preload=\"none\" src=\"audio/order-08.mp3\"></audio><p>Kosong means zero. The evaporated milk stays, the added sugar goes.</p></details><details><summary>Kopi-O</summary><p>Hot coffee · no milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-09.mp3\"></audio><p>O means black. You still get sugar unless you say kosong.</p></details><details><summary>Kopi-O Kosong</summary><p>Hot coffee · no milk · no extra sugar · Sweetness 0/4</p><audio controls preload=\"none\" src=\"audio/order-10.mp3\"></audio><p>O drops the milk. Kosong drops the sugar.</p></details><details><summary>Kopi-O Siew Dai</summary><p>Hot coffee · no milk · less sugar · Sweetness 1/4</p><audio controls preload=\"none\" src=\"audio/order-11.mp3\"></audio><p>Siew dai cuts back on sugar while keeping a little sweetness.</p></details><details><summary>Kopi-O Gau</summary><p>Strong coffee · no milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-12.mp3\"></audio><p>Gau makes the brew stronger. O keeps it black.</p></details><details><summary>Kopi-O Po</summary><p>Weak coffee · no milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-13.mp3\"></audio><p>Po means a lighter brew with more water.</p></details><details><summary>Kopi-O Kosong Di Lo</summary><p>Undiluted coffee · no milk · no extra sugar · Sweetness 0/4</p><audio controls preload=\"none\" src=\"audio/order-14.mp3\"></audio><p>Di lo means straight from the pot, without extra water. No milk or sugar here.</p></details><details><summary>Kopi Peng</summary><p>Iced coffee · condensed milk · sugar · Sweetness 3/4</p><audio controls preload=\"none\" src=\"audio/order-15.mp3\"></audio><p>Peng means iced. The condensed milk stays.</p></details><details><summary>Kopi-O Peng</summary><p>Iced coffee · no milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-16.mp3\"></audio><p>O means no milk and peng means iced. This one still has sugar.</p></details><footer>Naumi Singapore guide · AI-generated voice</footer></section></main><audio id=\"speaker\" preload=\"none\" hidden></audio><script src=\"brew-v2.js\"></script></body></html>"
+const template = "<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><meta name=\"theme-color\" content=\"#fff6e2\"><title>Kopi Can?</title>\n<style>\n*{box-sizing:border-box}body{margin:0;background:#e0eee4;color:#153f37;font:16px/1.4 system-ui,sans-serif}main{margin:auto;background:#fff6e2;max-width:490px;min-height:100dvh;box-shadow:0 0 60px #183d3720}main:before{display:block;content:\"\";height:29px;background:repeating-linear-gradient(90deg,#c94329 0 5%,#fff1c9 5% 10%);mask:radial-gradient(50% 12px at 50% calc(100% - 12px),black 98%,transparent) bottom/5% 100%,linear-gradient(black,black) top/100% calc(100% - 11px) no-repeat}\nsection{padding:15px 21px 30px}header,.row,button{display:flex;align-items:center;justify-content:space-between;gap:9px}button{font:inherit;font-weight:750;background:#fffdf4;color:inherit;border:2px solid;border-radius:15px;box-shadow:0 3px #153f37;padding:13px;width:100%;margin:0 0 12px;cursor:pointer;touch-action:manipulation;text-align:left}button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:1;cursor:default}header button,.flat{background:none;border:none;box-shadow:none;width:auto;margin:0;padding:8px 0;min-height:44px}small{display:block;font-size:14px;font-weight:500}b,.label{font:bold 12px ui-monospace,monospace;letter-spacing:1.6px;text-transform:uppercase}h1,h2,h3{font:bold 40px/1 Georgia,serif;letter-spacing:-1.4px;margin:14px 0}h1{font-size:clamp(48px,14vw,72px);font-style:italic;letter-spacing:-3px;margin:0;text-shadow:1px 3px #f3c55a}em{color:#c94329}h3{font-size:26px;letter-spacing:-.6px}p{margin:8px 0 16px}.center{text-align:center}.hero{background:#ffdf88;border:2px solid;border-radius:24px;padding:16px 0;margin:8px 0 20px;background-image:radial-gradient(#fff3b3,transparent 68%)}svg{display:block;width:100%;height:clamp(132px,23vh,206px);margin:auto}.mode{font-size:21px;justify-content:start}.mode span:last-child{margin-left:auto}.mode i{font: bold 26px Georgia;background:#fff8dc;border:2px solid;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;flex-shrink:0}.green{background:#bfe6cc}.red{background:#ffb299}.blue{background:#b9e0fa}.cta{background:#155448;color:white;border-color:#153f37;justify-content:center}.row button{justify-content:center}.paper{border:2px solid;border-radius:20px;padding:16px;background:#fffdf4;margin:14px 0}.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu button{margin:0;font-size:15px;min-height:64px}.meter{height:8px;border-radius:6px;background:#eadcc6;overflow:hidden}.meter div{height:100%;background:#cd452a}.right{background:#bdecc4}.wrong{background:#ffc3b4}#feedback{min-height:42px}footer{font-size:12px;text-align:center;margin-top:18px}#play{justify-content:center}.tag{color:#ad361e}.choice{min-height:55px}button:focus-visible{outline:4px solid #d28316} @media(max-height:700px){section{padding:8px 16px}svg{height:110px}.mode{padding:8px}h2{font-size:32px}.paper{margin:8px 0;padding:12px}}\ndetails{padding:12px;border-bottom:1px solid #abc3ad}summary{cursor:pointer;font-weight:700}audio{max-width:100%}section{padding-bottom:calc(24px + env(safe-area-inset-bottom))}button{min-height:44px}#feedback button{margin-top:12px}body{overflow-wrap:break-word}.row button{padding-inline:6px}\n.bench header{margin-bottom:1px}.bench .flat{font-size:14px;padding:1px;min-height:36px}.ticket{display:grid;grid-template-columns:33% 1fr;align-items:center;gap:8px;background:#fff0cc;border:2px solid;border-radius:18px;padding:10px;margin-top:8px}.ticket h3{font-size:clamp(21px,6vw,29px);margin:5px 0 10px}.ticket button{font-size:14px;padding:6px 2px;margin:0;min-height:40px}.ticket svg{height:clamp(86px,15vh,132px)}#glass{text-align:center}#glass small{font-weight:800}#tip{display:grid;place-items:center;text-align:center;font-weight:700;font-size:14px;min-height:48px;line-height:1.25;color:#8c321f}.tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tray button{display:flex;flex-direction:column;justify-content:space-between;gap:3px;margin:0;padding:8px 2px;background:linear-gradient(var(--t) 8px,#fffdf5 8px);padding-top:14px;text-align:center;font-size:14px;line-height:1.1}.tray span{min-height:31px;display:grid;place-items:center}.tray strong{font-size:19px}.tray strong:before{content:'';font-size:14px;margin-right:5px;color:#58816c}.tray .met{background:#c6edcf}.tray .met strong:before{content:'✓'}.tray .over{background:#ffc5af}.tools{margin-top:16px}.tools button{font-size:15px;padding:12px 1px}.tools .cta{width:145%}.lesson{padding:8px 2px 14px;font-size:14px}.lesson small{margin-top:4px}.bench .meter{margin-top:6px}\n@media(max-width:360px),(max-height:700px){.tray button{font-size:12px;padding:11px 1px 5px}.tray span{min-height:26px}.ticket button{font-size:12px}.ticket{padding:6px}.bench header button{min-height:35px}.ticket svg{height:77px}.tray{gap:8px}.bench .flat{min-height:32px}}\n.gold{background:#ffe098}.custom .ticket{margin-top:3px}.custom .ticket h3{line-height:1.1}.custom #meaning{font-size:14px;line-height:1.35;margin:10px 0;min-height:38px}.portionlist{background:#fffdf6;border:2px solid;border-radius:18px;padding:2px 10px}.portion{display:grid;grid-template-columns:1fr 44px 36px 44px;align-items:center;min-height:50px;font-weight:700;font-size:15px}.portion+.portion{border-top:1px dashed #c6cbbf}.portion span{display:flex;gap:9px;align-items:center;line-height:1.15}.portion span:before{content:\"\";width:14px;height:14px;border-radius:5px;background:var(--color);border:1.5px solid #153f37;flex:none}.portion strong{text-align:center;font-size:19px}.portion button{display:grid;place-items:center;margin:0;padding:0;box-shadow:none;font-size:23px;height:44px;background:#e4f2e9;border:1px solid #97b29e}.portion button:disabled{opacity:.32;background:transparent}.mytools{margin:14px 0 3px}.mytools .cta{width:180%}.custom>small{display:block;margin-bottom:9px}.custom #explain{font-weight:700}.receipt h2{font-size:clamp(37px,11vw,53px);line-height:1.07}.receipt #glass{margin:22px 0}.receipt #glass small{display:none}.receipt .row button{padding-inline:4px}@media(max-width:360px){.portion{font-size:13px;grid-template-columns:1fr 44px 26px 44px}.portion span{gap:5px}.mytools button{font-size:14px}}\n</style></head><body><main><section id=\"app\"><div class=\"hero center\"><b>Singapore • Kopitiam</b><svg viewBox=\"0 0 300 180\" aria-hidden=\"true\" fill=\"#fff9e6\" stroke=\"#173e35\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\">\n<ellipse cx=\"151\" cy=\"157\" rx=\"103\" ry=\"11\" fill=\"#efad4e\" stroke=\"none\"/>\n<path d=\"M44 136 Q60 178 154 167 Q238 170 253 136\" fill=\"#78b99b\"/><ellipse cx=\"148\" cy=\"136\" rx=\"105\" ry=\"21\"/><ellipse cx=\"148\" cy=\"136\" rx=\"82\" ry=\"13\" stroke-width=\"2\"/>\n<path d=\"M205 70 C275 40 252 131 194 119L199 105C233 110 251 66 205 87Z\"/>\n<path d=\"M75 56 Q78 146 123 145H165 Q207 142 212 56\" fill=\"#fffdf1\"/>\n<path d=\"M86 98Q147 124 203 98L199 111Q145 137 90 111\" fill=\"#74baa1\" stroke=\"none\"/>\n<ellipse cx=\"143.5\" cy=\"56\" rx=\"68.5\" ry=\"18\"/><ellipse cx=\"144\" cy=\"59\" rx=\"59\" ry=\"12\" fill=\"#b56535\" stroke-width=\"2\"/>\n<path d=\"M99 58Q112 52 131 53\" stroke=\"#ffcf88\" fill=\"none\"/>\n<path d=\"M120 35q-9-7 0-15M144 32q-11-10 0-24M167 35q-8-7 0-15\" fill=\"none\" stroke=\"#a85a2b\"/>\n<g fill=\"#173e35\"><circle cx=\"119\" cy=\"93\" r=\"3\"/><circle cx=\"168\" cy=\"93\" r=\"3\"/><path d=\"M136 98q7 10 15 0\" fill=\"none\"/></g>\n<path d=\"M105 100h7M175 100h7\" stroke=\"#ef7862\" stroke-width=\"6\"/>\n<path d=\"M42 54v24M30 66h24M250 20v20M240 30h20M64 21v9M60 25h8\" stroke=\"#c94329\"/></svg><h1>Kopi Can<em>?</em></h1><strong>Order like a local</strong></div><h3>Listen to all 16 orders</h3><p>Tap an order to hear it. For Rush and the listening quiz, open the published site in Safari with JavaScript enabled.</p><details><summary>Kopi</summary><p>Hot coffee · condensed milk · sugar · Sweetness 3/4</p><audio controls preload=\"none\" src=\"audio/order-01.mp3\"></audio><p>The classic order. Sweetened condensed milk gives kopi its creamy taste.</p></details><details><summary>Kopi Kosong</summary><p>Hot coffee · condensed milk · no extra sugar · Sweetness 1/4</p><audio controls preload=\"none\" src=\"audio/order-02.mp3\"></audio><p>The chart keeps condensed milk, so it’s still sweet. Some stalls may ask you to clarify. For milk without added sugar, try Kopi-C Kosong.</p></details><details><summary>Kopi Siew Dai</summary><p>Hot coffee · condensed milk · less sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-03.mp3\"></audio><p>Siew dai means less sweet. Ask for less condensed milk if that’s how the stall sweetens it.</p></details><details><summary>Kopi Gah Dai</summary><p>Hot coffee · condensed milk · extra sugar · Sweetness 4/4</p><audio controls preload=\"none\" src=\"audio/order-04.mp3\"></audio><p>Gah dai means sweeter than usual.</p></details><details><summary>Kopi Gau</summary><p>Strong coffee · condensed milk · sugar · Sweetness 3/4</p><audio controls preload=\"none\" src=\"audio/order-05.mp3\"></audio><p>Gau means strong. You get a richer brew with less water.</p></details><details><summary>Kopi Po</summary><p>Weak coffee · condensed milk · sugar · Sweetness 3/4</p><audio controls preload=\"none\" src=\"audio/order-06.mp3\"></audio><p>Po means weak. More water makes the coffee lighter.</p></details><details><summary>Kopi-C</summary><p>Hot coffee · evaporated milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-07.mp3\"></audio><p>C means evaporated milk. Sugar adds the sweetness.</p></details><details><summary>Kopi-C Kosong</summary><p>Hot coffee · evaporated milk · no extra sugar · Sweetness 0/4</p><audio controls preload=\"none\" src=\"audio/order-08.mp3\"></audio><p>Kosong means zero. The evaporated milk stays, the added sugar goes.</p></details><details><summary>Kopi-O</summary><p>Hot coffee · no milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-09.mp3\"></audio><p>O means black. You still get sugar unless you say kosong.</p></details><details><summary>Kopi-O Kosong</summary><p>Hot coffee · no milk · no extra sugar · Sweetness 0/4</p><audio controls preload=\"none\" src=\"audio/order-10.mp3\"></audio><p>O drops the milk. Kosong drops the sugar.</p></details><details><summary>Kopi-O Siew Dai</summary><p>Hot coffee · no milk · less sugar · Sweetness 1/4</p><audio controls preload=\"none\" src=\"audio/order-11.mp3\"></audio><p>Siew dai cuts back on sugar while keeping a little sweetness.</p></details><details><summary>Kopi-O Gau</summary><p>Strong coffee · no milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-12.mp3\"></audio><p>Gau makes the brew stronger. O keeps it black.</p></details><details><summary>Kopi-O Po</summary><p>Weak coffee · no milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-13.mp3\"></audio><p>Po means a lighter brew with more water.</p></details><details><summary>Kopi-O Kosong Di Lo</summary><p>Undiluted coffee · no milk · no extra sugar · Sweetness 0/4</p><audio controls preload=\"none\" src=\"audio/order-14.mp3\"></audio><p>Di lo means straight from the pot, without extra water. No milk or sugar here.</p></details><details><summary>Kopi Peng</summary><p>Iced coffee · condensed milk · sugar · Sweetness 3/4</p><audio controls preload=\"none\" src=\"audio/order-15.mp3\"></audio><p>Peng means iced. The condensed milk stays.</p></details><details><summary>Kopi-O Peng</summary><p>Iced coffee · no milk · sugar · Sweetness 2/4</p><audio controls preload=\"none\" src=\"audio/order-16.mp3\"></audio><p>O means no milk and peng means iced. This one still has sugar.</p></details><footer>Naumi Singapore guide · AI-generated voice</footer></section></main><audio id=\"speaker\" preload=\"none\" hidden></audio><script src=\"brew-v2.js\"></script></body></html>"
 const gameText = gameSource.toString().split('\n').slice(1,-1).join('\n')
 if (!existsSync('public/index.html') || existsSync('.kopi-generated')) {
   writeFileSync('.kopi-generated', 'Generated by test.mjs. Remove this marker to use separate source files.');
@@ -219,10 +302,35 @@ tap('add(0)');tap('serve()');check(miss.length===1&&score===16&&total===17);end=
 tap('home()');tap('intro(2)');tap('start()')
 for(let i=0;i<8;i++){check((app.innerHTML.match(/class=choice/g)||[]).length===4);tap('pick('+q+')');tap('next()')}
 check(score===8)
+tap('home()');tap('custom()')
+check(mix(mine).title==='Kopi')
+tap('adjust(0,1)');check(mix(mine).title==='Kopi Gau')
+tap('adjust(1,1)');tap('adjust(4,0)');check(mix(mine).title==='Kopi Siew Dai')
+tap('adjust(3,1)');check(mix(mine).title==='Kopi-C Siew Dai')
+tap('adjust(5,1)');tap('card()');check(app.innerHTML.includes('Kopi-C Siew Dai Peng'))
+tap('editor()');check(mine.ice===1)
+tap('custom()');check(mix(mine).index===0)
+const states=[mine], keys=new Set(), found=new Set(), titles=new Set()
+for (const state of states) {
+ const key=JSON.stringify(state)
+ if(keys.has(key))continue
+ keys.add(key)
+ const m=mix(state)
+ check(m.portions.every(x=>Number.isInteger(x)&&x>=0))
+ check(m.portions.reduce((a,b)=>a+b)-state.sugar===5)
+ check(!titles.has(m.title));titles.add(m.title)
+ if(m.index>=0){check(m.title===names[m.index]);found.add(m.index)}
+ for(let i=0;i<6;i++)for(const d of [-1,1]){
+  const other=changed(state,i,d)
+  if(other){check(mix(other).portions[i]===m.portions[i]+d);states.push(other)}
+ }
+}
+check(keys.size===76&&found.size===16)
+
 `
 assert.match(source,/\}\)\(\);\s*$/)
 runInNewContext(before+source.replace(/\}\)\(\);\s*$/,tests+'})();'),{}, {timeout:5000})
-console.log('Passed 16 recipes, pour limits, undo, reset, Rush, Listen and audio file checks.')
+console.log('Passed 76 custom orders, 16 recipes, pour limits, undo, reset, Rush, Listen and audio file checks.')
 
 // Sixteen MP3s, in order from the menu
 function recordings() {
